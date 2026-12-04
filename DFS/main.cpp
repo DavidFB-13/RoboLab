@@ -1,20 +1,25 @@
 #include <bits/stdc++.h>
 using namespace std;
+using vv = vector<vector<casilla>>;
 
 typedef struct casilla{
   int lados[4];
-  bool visit;
+  bool visit = false;
 }
 
-void dfs(const& vector<vector<casilla>> grafo){
+void dfs(int node, vv& lab, int lnode){
+  lab[node]->visit = true;
 
+  for(auto& x : lab[node]){
+    if(lab[x]->visit == true && x == lnode) // nodo examinado es padre
+  }
 }
 
 int main(){
   ios::sync_with_stdio(false);
   cin.tie(nullptr);
 
-  vector<vector<casilla>> grafo;
+  vv lab;
   
   return 0;
 }
