@@ -11,7 +11,7 @@ void dfs(int node, vv& lab, int lnode){
   lab[node]->visit = true;
 
   for(auto& x : lab[node]){
-    if(lab[x]->visit == true && x == lnode) // nodo examinado es padre
+    if(lab[x]->visit == true && x != lnode) // nodo examinado NO es padre, aplicar recusivsmen dfs y otras cosas
   }
 }
 
