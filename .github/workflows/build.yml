@@ -1,0 +1,39 @@
+name: Compile RoboLab
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download RoboLab
+        uses: actions/checkout@v4
+
+      - name: Download CODAL
+        run: |
+          git clone --depth 1 https://github.com/lancaster-university/microbit-v2-samples.git codal
+
+      - name: Prepare program
+        run: |
+          rm -rf codal/source
+          mkdir -p codal/source
+          cp "Pruebas .hex/Prueba 1 (avance lineal).cpp" codal/source/main.cpp
+
+      - name: Compile C++
+        run: |
+          cd codal
+          docker build --output out .
+
+      - name: Upload HEX
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoboLab-HEX
+          path: codal/out/**/*.hex
+          if-no-files-found: error
