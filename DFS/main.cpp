@@ -22,6 +22,12 @@ int main(){
   cin.tie(nullptr);
 
   vv lab;
+  pair<int, int> entrada = {0, 0};
+  int A = 100; //ejemplo
+
+  for(int i = 0; i < A; ++i){
+    dfs(entrada, lab, -1);
+  }
   
   return 0;
 }
