@@ -30,7 +30,7 @@ void fallo() {
     for (;;) { parar(); uBit.sleep(150); }
 }
 void prueba(int pwm) {
-    if (!motor(0,pwm) || !motor(2,pwm-1)) { parar(); fallo(); }
+    if (!motor(0,pwm) || !motor(2,pwm-2)) { parar(); fallo(); }
     for (int i=0; i<200 && !botones(); ++i) uBit.sleep(10);
     if (!parar()) fallo();
     esperarSoltar();
