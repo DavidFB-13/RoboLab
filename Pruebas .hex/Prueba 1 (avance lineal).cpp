@@ -38,24 +38,22 @@ void prueba(int pwm) {
 int main() {
     uBit.init();
     uBit.sleep(300);
+
     if (!parar()) fallo();
-    int indice=7; // 120
-    for (;;) {
-        uBit.display.scroll(ManagedString(niveles[indice]), 75);
-        esperarSoltar();
-        uBit.display.print("P");
-        while (!botones()) uBit.sleep(10);
-        uBit.sleep(50);
-        int tecla = botones();
-        for (int i=0; i<20 && tecla && tecla!=3; ++i) {
-            uBit.sleep(10);
-            int nuevo=botones();
-            if (!nuevo) break;
-            if (nuevo==3) tecla=3;
-        }
-        esperarSoltar();
-        if (tecla==1 && indice>0) --indice;
-        if (tecla==2 && indice<ultimo) ++indice;
-        if (tecla==3) prueba(niveles[indice]);
+
+    while (true) {
+        int izq = uBit.io.P13.getDigitalValue();
+        int der = uBit.io.P14.getDigitalValue();
+
+        if (izq == 0 && der == 0)
+            uBit.display.print("2");
+        else if (izq == 0)
+            uBit.display.print("I");
+        else if (der == 0)
+            uBit.display.print("D");
+        else
+            uBit.display.print("0");
+
+        uBit.sleep(30);
     }
 }
