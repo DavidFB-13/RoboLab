@@ -8,7 +8,7 @@
 MicroBit uBit;
 
 constexpr int PASO = 1;
-int tiempos[2] = {118, 195}; // I, D. Tiempo inicial por giro en ms.
+int tiempos[2] = {195, 195}; // I, D. Tiempo inicial por giro en ms.
 int lado = 1;
 
 int botones() {
