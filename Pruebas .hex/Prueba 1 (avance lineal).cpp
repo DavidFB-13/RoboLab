@@ -1,13 +1,14 @@
 // RoboLab | Maqueen Lite V4.2 + micro:bit V2 (CODAL)
-// A/B cortos: -/+ 5 ms. Mantener A o B para elegir izquierda o derecha.
-// A+B breve: un giro. Mantener A+B hasta ver T: diez giros.
+// A/B cortos: -/+ 1 ms. Mantener A o B para elegir izquierda o derecha.
+// A+B breve: un giro. Mantener A+B hasta ver 4: cuatro giros.
 // Soltar para iniciar. Cualquier boton durante la prueba cancela.
 // Primero calibrar en suelo despejado. El giro es por tiempo, sin giroscopio.
 #include "MicroBit.h"
+#include "Timer.h"
 MicroBit uBit;
 
-constexpr int PASO = 5;
-int tiempos[2] = {180, 180}; // I, D. Estimaciones iniciales en ms.
+constexpr int PASO = 1;
+int tiempos[2] = {118, 118}; // I, D. Estimaciones iniciales en ms.
 int lado = 1;
 
 int botones() {
@@ -44,12 +45,22 @@ void parar(bool error = false) {
     }
 }
 
-bool esperar(int ms) {
-    for (int t = 0; t < ms; t += PASO) {
+// Restar en unsigned permite que el contador cruce el limite de 32 bits.
+uint32_t ahoraUs() {
+    return static_cast<uint32_t>(codal::system_timer_current_time_us());
+}
+
+bool esperar(int ms, bool enGiro = false) {
+    const uint32_t inicio = ahoraUs();
+    const uint32_t duracion = static_cast<uint32_t>(ms) * 1000u;
+    while (true) {
         if (botones()) return false;
-        uBit.sleep(PASO);
+        const uint32_t transcurrido = ahoraUs() - inicio;
+        if (transcurrido >= duracion) return true;
+        // Ceder al planificador salvo al final del pulso de los motores.
+        if (!enGiro || duracion - transcurrido > 10000u)
+            uBit.sleep(5);
     }
-    return !botones();
 }
 
 bool serie(int n) {
@@ -59,7 +70,7 @@ bool serie(int n) {
         // Derecha: izquierda hacia delante, derecha hacia atras.
         if (!motor(0, 1 - lado, 100) || !motor(2, lado, 95))
             parar(true);
-        bool completo = esperar(tiempos[lado]);
+        bool completo = esperar(tiempos[lado], true);
         parar();
         if (!completo) return false;
         if (i + 1 < n && !esperar(1000)) return false;
@@ -83,27 +94,28 @@ int main() {
         uBit.sleep(25);
         int tecla = botones();
         if (!tecla) continue;
-        int t = 0;
+        uint32_t inicio = ahoraUs();
+        bool larga = false;
         while (botones()) {
             int actual = botones();
             if (actual == 3 && tecla != 3) {
                 tecla = 3;
-                t = 0;
+                inicio = ahoraUs();
+                larga = false;
             }
-            if (actual == tecla && t < 1000) {
-                t += 10;
-                if (t == 1000)
-                    uBit.display.print(tecla == 3 ? "T" : (tecla == 1 ? "I" : "D"));
+            if (actual == tecla && !larga && ahoraUs() - inicio >= 1000000u) {
+                larga = true;
+                uBit.display.print(tecla == 3 ? "4" : (tecla == 1 ? "I" : "D"));
             }
             uBit.sleep(10);
         }
         soltar();
         if (tecla == 3) {
-            bool ok = serie(t >= 1000 ? 10 : 1);
+            bool ok = serie(larga ? 4 : 1);
             uBit.display.print(ok ? "C" : "X");
             soltar();
             uBit.sleep(600);
-        } else if (t >= 1000) {
+        } else if (larga) {
             lado = tecla == 1 ? 0 : 1;
         } else {
             int nuevo = tiempos[lado] + (tecla == 1 ? -PASO : PASO);
